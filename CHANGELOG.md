@@ -26,6 +26,10 @@ In addition, this project uses two non-standard sections that fit how the work i
 
 ## [Unreleased]
 
+### Security
+
+- Lockfile refresh clears the high and critical advisories reported by `bun audit` (ws 8.21.3 to 8.23.x). No dependency range and no source file changed.
+
 ### Changed
 
 - **TypeScript raised to `^7.0.2` and Bun pinned to 1.4.2.** Part of the fleet move to
