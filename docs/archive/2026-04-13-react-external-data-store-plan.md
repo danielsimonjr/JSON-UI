@@ -1,5 +1,7 @@
 # React External Data Store Implementation Plan
 
+> Archived 2026-12-28: completed (evidence: commits 3cfc3b0, 8abe005, 65339a2, ab5de5b — split `DataProvider`, `ExternalDataProvider`, and both new test files; CHANGELOG 0.2.0 "Added").
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Add an optional `store?: ObservableDataModel` prop to `@json-ui/react`'s `DataProvider`. When provided, the provider binds to the external observable store via `useSyncExternalStore`; when absent, it preserves its current `useState`-based behavior unchanged.

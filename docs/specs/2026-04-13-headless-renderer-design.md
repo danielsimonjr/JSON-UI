@@ -1,6 +1,6 @@
 # Headless Renderer Design
 
-**Status:** Design spec (not yet implemented)
+**Status:** Implemented — `@json-ui/headless` shipped on `main` (plan: `docs/archive/2026-04-13-headless-renderer-plan.md`). Prerequisite 3 stays open in the `neural-computer` repo.
 **Date:** 2026-04-13
 **Scope:** A third JSON-UI package, `@json-ui/headless`, that renders constrained-catalog UI trees to a normalized intermediate representation — no React, no DOM, no browser assumptions. Primary consumer: the Neural Computer runtime's LLM Observer layer, which needs a machine-readable view of the UI state that runs simultaneously with (not instead of) the browser-based React renderer, sharing staging and data state so both backends see the same world.
 
@@ -238,7 +238,7 @@ export interface StagingBuffer {
 export function createStagingBuffer(): StagingBuffer;
 ```
 
-The `subscribe` method is what makes the React backend and the headless backend see the same world. React's `DataProvider` (in a follow-up React-package change — see Prerequisites section) consumes `StagingBuffer` via `useSyncExternalStore(buffer.subscribe, buffer.snapshot)`, which is React 18's primitive for binding to external mutable stores with concurrent-mode tearing protection. The headless session's `render()` reads `buffer.snapshot()` on every call, so it always sees current state. Writes from either backend fire `subscribe` callbacks synchronously on all listeners, triggering React re-renders without needing React's `setState`.
+The `subscribe` method is what makes the React backend and the headless backend see the same world. `StagingProvider` in `@json-ui/react` consumes `StagingBuffer` via `useSyncExternalStore(buffer.subscribe, buffer.snapshot)`, which is React 18's primitive for binding to external mutable stores with concurrent-mode tearing protection. The headless session's `render()` reads `buffer.snapshot()` on every call, so it always sees current state. Writes from either backend fire `subscribe` callbacks synchronously on all listeners, triggering React re-renders without needing React's `setState`.
 
 ### ObservableDataModel
 
@@ -340,15 +340,15 @@ The headless spec's first draft said "promote `FieldId`, `StagingBuffer`, and `I
 
 ### Prerequisites
 
-Three concrete prerequisites must land before or alongside `@json-ui/headless`:
+Three concrete prerequisites were defined for `@json-ui/headless`. Two have landed:
 
-**Prerequisite 1: `packages/core/src/runtime.ts`.** The new module described above, exporting `FieldId`, `StagingSnapshot`, `JSONValue`, `StagingBuffer`, `createStagingBuffer`, `ObservableDataModel`, `createObservableDataModel`, and `IntentEvent`. Also exported from `packages/core/src/index.ts` alongside the existing exports. Breaking nothing, purely additive to core's surface.
+**~~Prerequisite 1: `packages/core/src/runtime.ts`.~~ (done, commits dc5908b…b1a71f5).** The module described above exports `FieldId`, `StagingSnapshot`, `JSONValue`, `StagingBuffer`, `createStagingBuffer`, `ObservableDataModel`, `createObservableDataModel`, and `IntentEvent`, and `packages/core/src/index.ts` re-exports them alongside the existing exports. Breaking nothing, purely additive to core's surface.
 
-**Prerequisite 2: `@json-ui/react`'s `DataProvider` accepts an external observable data model.** The current `packages/react/src/contexts/data.tsx` uses `useState<DataModel>(initialData)` which consumes `initialData` as a seed and cannot be externally mutated. The change: add an optional `store?: ObservableDataModel` prop; when provided, use `useSyncExternalStore(store.subscribe, store.snapshot)` to bind to the external store; when absent, fall back to the current `useState`-based behavior for backward compatibility. Scope is limited to `contexts/data.tsx` — `ValidationProvider` and `ActionProvider` do not hold `DataModel` state and do not need changes. Scheduled as a separate plan (`packages/react` follow-up).
+**~~Prerequisite 2: `@json-ui/react`'s `DataProvider` accepts an external observable data model.~~ (done, commits 3cfc3b0, 8abe005).** `packages/react/src/contexts/data.tsx` now dispatches on the optional `store?: ObservableDataModel` prop: when present, an `ExternalDataProvider` binds with `useSyncExternalStore(store.subscribe, store.snapshot)`; when absent, the original `useState`-based provider runs unchanged. Scope stayed limited to `contexts/data.tsx` — `ValidationProvider` and `ActionProvider` do not hold `DataModel` state and did not need changes.
 
-**Prerequisite 3: NC's `NCRenderer` accepts an external `StagingBuffer` reference.** NC's ephemeral-UI-state spec (`neural-computer/docs/specs/2026-04-11-ephemeral-ui-state-design.md`) currently has `StagingBufferProvider` create a fresh buffer via `useRef`. That spec needs a follow-up amendment adding a `store?: StagingBuffer` prop to `StagingBufferProvider`, with the same conditional-external-vs-internal fallback. Input components consume the buffer via the existing `useStagingBuffer` hook, which transparently reads from whichever buffer the provider holds. This is an NC-side change documented here but speced there. Note that the _staging_ side of dual-backend sharing is Prerequisite 3 (NC-owned), not Prerequisite 2 — `@json-ui/react` does not host a staging-buffer provider, only a data provider.
+**Prerequisite 3: NC's `NCRenderer` accepts an external `StagingBuffer` reference.** NC's ephemeral-UI-state spec (`neural-computer/docs/specs/2026-04-11-ephemeral-ui-state-design.md`) currently has `StagingBufferProvider` create a fresh buffer via `useRef`. That spec needs a follow-up amendment adding a `store?: StagingBuffer` prop to `StagingBufferProvider`, with the same conditional-external-vs-internal fallback. Input components consume the buffer via the existing `useStagingBuffer` hook, which transparently reads from whichever buffer the provider holds. This is an NC-side change documented here but speced there. Note that the _staging_ side of dual-backend sharing is Prerequisite 3 (NC-owned), not Prerequisite 2 — `@json-ui/react` now hosts its own staging binding, `StagingProvider` with an optional `store?: StagingBuffer` prop, so NC can either use it directly or mirror it on its side.
 
-Until Prerequisites 2 and 3 ship, the headless package can be implemented, tested, and used standalone (its own sessions, its own state), but the dual-backend sample code in the Session API section assumes they exist. Standalone-testing of the headless package does not require them — it creates its own stores internally.
+Prerequisite 2 has shipped, so the dual-backend sample code in the Session API section works on the data half today and still assumes Prerequisite 3 for the staging half. Standalone testing of the headless package never required either — it creates its own stores internally.
 
 ## The Session API
 
@@ -441,10 +441,10 @@ import { NCRenderer } from "@json-ui/react";
 //   currentTree                 : UITree — LLM-emitted tree, updated by orchestrator
 
 // Note: the dual-backend setup below requires Prerequisite 2 (@json-ui/react
-// DataProvider external store mode) and Prerequisite 3 (NC NCRenderer external
-// staging/data props). Until both land, only the standalone headless session
-// (lines marked STANDALONE) works. The <NCRenderer> block (marked DUAL) is
-// aspirational until the prerequisites ship.
+// DataProvider external store mode — SHIPPED) and Prerequisite 3 (NC NCRenderer
+// external staging/data props — still open in the neural-computer repo). The
+// standalone headless session (lines marked STANDALONE) works today. The
+// <NCRenderer> block (marked DUAL) works once Prerequisite 3 lands.
 
 // Two shared observable stores, lifted out of any renderer.
 const sharedStaging = createStagingBuffer();
@@ -463,7 +463,7 @@ const headlessSession = createHeadlessRenderer({
   },
 });
 
-// DUAL (requires Prerequisites 2 + 3): React backend bound to the same stores.
+// DUAL (Prerequisite 2 shipped; requires Prerequisite 3): React backend bound to the same stores.
 // The React renderer internally calls
 //   useSyncExternalStore(sharedStaging.subscribe, sharedStaging.snapshot)
 // and similarly for sharedData, so mutations from headlessSession.setStagingField
@@ -827,7 +827,7 @@ Each extension point has its own test file in the v1 test suite. Adding an exten
 
 **To `@json-ui/react`:** Zero runtime coupling between the headless package and the React package. The two packages are siblings under `packages/` and neither imports from the other. Their shared type vocabulary comes exclusively through `@json-ui/core`. A consumer that wants both installs both.
 
-However, the dual-backend shared-state architecture requires a **companion change to `@json-ui/react`**, scheduled as a separate follow-up plan (see Prerequisite 2 in the Runtime Types section). The change: `DataProvider` grows an optional `store?: ObservableDataModel` prop that, when provided, replaces its current `useState<DataModel>` seed path with `useSyncExternalStore(store.subscribe, store.snapshot)`. When the prop is absent, the current `useState`-based behavior is preserved for backward compatibility. The same pattern applies to whatever buffer-provider the React-side NCRenderer introduces. This follow-up is a prerequisite for NC's dual-backend usage but is not a prerequisite for the headless package itself — the headless package can ship and be tested standalone without it.
+The dual-backend shared-state architecture needed a **companion change to `@json-ui/react`**, landed as a separate plan (see Prerequisite 2 in the Runtime Types section; commits 3cfc3b0, 8abe005). The change: `DataProvider` grew an optional `store?: ObservableDataModel` prop that, when provided, replaces its current `useState<DataModel>` seed path with `useSyncExternalStore(store.subscribe, store.snapshot)`. When the prop is absent, the current `useState`-based behavior is preserved for backward compatibility. The same pattern applies to whatever buffer-provider the React-side NCRenderer introduces (`StagingProvider` covers it inside `@json-ui/react`; NC's own provider is Prerequisite 3). This companion work is a prerequisite for NC's dual-backend usage but was never a prerequisite for the headless package itself — the headless package ships and tests standalone without it.
 
 **Potential core cleanup (observational):** Building this package may surface dead exports in core. For instance, `ValidationFunctionDefinition` appears to be an unused export (declared in `packages/core/src/validation.ts` but referenced only within tests). Any cleanups discovered during implementation go into a separate "core cleanup" commit; they are not bundled with the headless package's initial landing.
 
