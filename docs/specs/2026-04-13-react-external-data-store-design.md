@@ -1,8 +1,8 @@
 # @json-ui/react External Data Store Mode
 
-**Status:** Design spec (not yet implemented)
+**Status:** Implemented — `DataProvider` external-store mode shipped on `main` (plan: `docs/archive/2026-04-13-react-external-data-store-plan.md`).
 **Date:** 2026-04-13
-**Scope:** A targeted refactor of `packages/react/src/contexts/data.tsx` to add an optional `store?: ObservableDataModel` prop on `DataProvider`. When provided, the provider binds to the external observable store via `useSyncExternalStore(store.subscribe, store.snapshot)` and all read/write operations go through the store instead of local `useState`. When absent, the provider falls back to its current `useState<DataModel>(initialData)` behavior unchanged. This is Prerequisite 2 of the headless renderer spec and must ship before dual-backend shared state across React and headless is achievable.
+**Scope:** A targeted refactor of `packages/react/src/contexts/data.tsx` to add an optional `store?: ObservableDataModel` prop on `DataProvider`. When provided, the provider binds to the external observable store via `useSyncExternalStore(store.subscribe, store.snapshot)` and all read/write operations go through the store instead of local `useState`. When absent, the provider falls back to its current `useState<DataModel>(initialData)` behavior unchanged. This is Prerequisite 2 of the headless renderer spec; it shipped before dual-backend shared state across React and headless became achievable.
 
 ## Context
 

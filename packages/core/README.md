@@ -12,9 +12,7 @@
 
 ## Installation
 
-```bash
-npm install @json-ui/core
-```
+Not published to npm yet — `npm view @json-ui/core` returns 404 (verified 2026-12-28). Inside this workspace the package resolves through Bun workspaces; build from the repository until a publish scope is decided (see `todo.md`).
 
 ## Quick Start
 

@@ -12,9 +12,7 @@
 
 ## Installation
 
-```bash
-npm install @json-ui/react @json-ui/core
-```
+Not published to npm yet — `npm view @json-ui/react` returns 404 (verified 2026-12-28). Inside this workspace both packages resolve through Bun workspaces; build from the repository until a publish scope is decided (see `todo.md`).
 
 ## Quick Start
 
@@ -175,7 +173,8 @@ function StreamingDemo() {
 ### Providers
 
 - `JSONUIProvider` - Combined provider for all contexts
-- `DataProvider` - Data model context
+- `DataProvider` - Data model context (internal `useState` mode, or external-store mode via the `store?: ObservableDataModel` prop)
+- `StagingProvider` - Ephemeral staging-buffer context (own buffer, or an external `StagingBuffer` via the `store` prop)
 - `VisibilityProvider` - Visibility evaluation context
 - `ActionProvider` - Action execution context
 - `ValidationProvider` - Validation context
@@ -185,6 +184,9 @@ function StreamingDemo() {
 - `useData()` - Access data model
 - `useDataValue(path)` - Get a single value
 - `useDataBinding(path)` - Two-way binding like useState
+- `useStaging()` - Access the staging context (`snapshot`, `getField`, `setField`, `deleteField`, `reconcile`, `reconcileAgainstTree`)
+- `useStagingField(fieldId)` - `[value, setValue]` tuple for one staging field
+- `useStagingSnapshot()` - Read-only staging snapshot
 - `useVisibility()` - Access visibility evaluation
 - `useIsVisible(condition)` - Check if condition is visible
 - `useActions()` - Access action execution
@@ -195,6 +197,7 @@ function StreamingDemo() {
 ### Components
 
 - `Renderer` - Render a UI tree
+- `createRendererFromCatalog(catalog, registry)` - `Renderer` pre-bound to a registry
 - `ConfirmDialog` - Default confirmation dialog
 
 ### Utilities

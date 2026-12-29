@@ -80,23 +80,17 @@ Design + planning workflow uses two folders:
 - `docs/specs/YYYY-MM-DD-<topic>-design.md` — the design spec, written via the brainstorming skill, reviewed by an Opus + Sonnet team, finalized before any implementation work.
 - `docs/plans/YYYY-MM-DD-<topic>-plan.md` — the bite-sized implementation plan, written via the writing-plans skill, reviewed by an Opus + Sonnet team armed with the RLM skill, then run through HonestClaude before commit.
 
-Shipped plans (April 2026) — all live on `main`:
+Shipped plans (April 2026) — all live on `main`, archived under `docs/archive/` on 2026-12-28. See `docs/README.md` for the docs index.
 
-1. `2026-04-13-core-runtime-types-plan.md` — Plan 1 (prerequisite). Added `packages/core/src/runtime.ts`.
-2. `2026-04-13-react-external-data-store-plan.md` — Plan 2. Refactored `DataProvider` with split-component dispatcher.
-3. `2026-04-13-headless-renderer-plan.md` — Plan 3. Built `@json-ui/headless` from scratch.
+1. `docs/archive/2026-04-13-core-runtime-types-plan.md` — Plan 1 (prerequisite). Added `packages/core/src/runtime.ts`.
+2. `docs/archive/2026-04-13-react-external-data-store-plan.md` — Plan 2. Refactored `DataProvider` with split-component dispatcher.
+3. `docs/archive/2026-04-13-headless-renderer-plan.md` — Plan 3. Built `@json-ui/headless` from scratch.
 
-No plans queued. Future rounds will be brainstormed separately.
+No plans queued. Future rounds will be brainstormed separately; new plans go to `docs/plans/`.
 
-## Dropbox sync gotcha
+## Dropbox sync
 
-The repo lives under `~/Dropbox/Github/JSON-UI/`. Mark `node_modules`, `dist`, and any other build artifact directories as Dropbox-ignored to avoid sync churn during builds:
-
-```bash
-powershell.exe -NoProfile -Command "Set-Content -Path 'C:\Users\danie\Dropbox\Github\JSON-UI\packages\<pkg>\node_modules:com.dropbox.ignored' -Value 1"
-```
-
-The Bash tool cannot invoke PowerShell cmdlets directly — call `powershell.exe -NoProfile -Command "..."` from Bash, or have the user run the cmdlet in a PowerShell terminal as a one-time setup.
+The repo lives at `~/Github/JSON-UI/`, not under Dropbox, so build artifacts need no `com.dropbox.ignored` marking. `.dropboxignore` at the repo root stays only in case the checkout ever moves under a synced folder.
 
 ## Git remote
 

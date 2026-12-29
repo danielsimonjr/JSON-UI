@@ -1,8 +1,8 @@
 # @json-ui/core Runtime Types Module Design
 
-**Status:** Design spec (not yet implemented)
+**Status:** Implemented — `packages/core/src/runtime.ts` shipped on `main` (plan: `docs/archive/2026-04-13-core-runtime-types-plan.md`).
 **Date:** 2026-04-13
-**Scope:** A new module `packages/core/src/runtime.ts` that adds observable-store primitives to `@json-ui/core`: `FieldId`, `StagingSnapshot`, `JSONValue`, `StagingBuffer` + `createStagingBuffer`, `ObservableDataModel` + `createObservableDataModel`, and `IntentEvent`. Purely additive to `@json-ui/core`'s public surface. This is Prerequisite 1 of the headless renderer spec and is required before either `@json-ui/headless` or the `@json-ui/react` external-store refactor can land.
+**Scope:** A new module `packages/core/src/runtime.ts` that adds observable-store primitives to `@json-ui/core`: `FieldId`, `StagingSnapshot`, `JSONValue`, `StagingBuffer` + `createStagingBuffer`, `ObservableDataModel` + `createObservableDataModel`, and `IntentEvent`. Purely additive to `@json-ui/core`'s public surface. This is Prerequisite 1 of the headless renderer spec and was required before `@json-ui/headless` and the `@json-ui/react` external-store refactor could land.
 
 ## Context
 

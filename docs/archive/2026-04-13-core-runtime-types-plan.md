@@ -1,5 +1,7 @@
 # Core Runtime Types Implementation Plan
 
+> Archived 2026-12-28: completed (evidence: commits dc5908b, c4b3655, 43a13dc, 459bed8, b1a71f5 — `packages/core/src/runtime.ts`, its test files, and the core barrel export; CHANGELOG 0.2.0 "Added").
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use `superpowers:subagent-driven-development` (recommended) or `superpowers:executing-plans` to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Add a new `packages/core/src/runtime.ts` module to `@json-ui/core` exporting `FieldId`, `JSONValue`, `StagingSnapshot`, `StagingBuffer` + `createStagingBuffer`, `ObservableDataModel` + `createObservableDataModel`, `IntentEvent`, and `InitialDataNotSerializableError`. Purely additive to core's existing surface.

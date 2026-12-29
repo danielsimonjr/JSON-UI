@@ -1,5 +1,7 @@
 # Headless Renderer Implementation Plan
 
+> Archived 2026-12-28: completed (evidence: commits 1bbab6f…4142a7b — all 12 tasks, scaffold through barrel + integration tests — plus review fix 39ea418; CHANGELOG 0.2.0 "Added").
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Build `@json-ui/headless`, a third package in the JSON-UI workspace that renders catalog-constrained UI trees to a normalized intermediate representation with no React, no DOM, and no browser assumptions. Primary consumer: the Neural Computer LLM Observer Layer.
